@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Route Manager</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0b0d;--panel:#171719;--line:#343438;--red:#e32936;--text:#f5f5f7;--muted:#aaaab2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#301014 0,transparent 40%),var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif;padding:26px 16px 50px}
+main{max-width:920px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:22px}.brand{font-size:12px;color:#ff6973;font-weight:900;letter-spacing:.2em;text-transform:uppercase}h1{font-size:clamp(27px,5vw,40px);margin:7px 0 0;letter-spacing:-.04em}.card{background:#171719ed;border:1px solid var(--line);border-radius:14px;padding:20px;margin:14px 0;box-shadow:0 10px 35px #0003}.card h2{font-size:16px;margin:0 0 16px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{display:flex;flex-direction:column;gap:7px;min-width:0}.field.full{grid-column:1/-1}label{font-size:11px;font-weight:850;color:#c6c6cc;letter-spacing:.1em;text-transform:uppercase}input,select{width:100%;background:#0d0d0f;color:var(--text);border:1px solid #44444a;border-radius:8px;padding:12px;font:inherit;min-width:0}input:focus,select:focus{outline:2px solid #a92732;border-color:var(--red)}button{border:0;border-radius:8px;padding:11px 15px;font-weight:850;cursor:pointer;color:white;background:#29292e}button.primary{background:var(--red)}button.danger{background:#4a1c21;color:#ffb6bc}button:disabled{opacity:.5;cursor:wait}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.stop-row{display:grid;grid-template-columns:1fr auto auto auto;gap:7px;margin:8px 0}.stop-row input{min-width:0}.stop-row button{padding:9px 11px}.muted{color:var(--muted);font-size:13px;line-height:1.5}.status{font-size:13px;color:#a9e7c2;min-height:20px;margin-top:10px}.status.error{color:#ff9ba4}.hidden{display:none!important}.auth{max-width:430px;margin:8vh auto}.preview{background:#090909;border:1px solid #532027;border-left:4px solid var(--red);border-radius:8px;padding:15px;display:grid;grid-template-columns:3fr 2fr;gap:14px}.preview strong{display:block;font-size:24px;margin:7px 0}.preview small{color:#ff6872;font-weight:900;letter-spacing:.12em}.preview .right{border-left:1px solid #532027;padding-left:14px}.logo-preview{max-height:45px;max-width:180px;object-fit:contain;display:block;margin-bottom:8px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.top{align-items:flex-start;flex-direction:column}.stop-row{grid-template-columns:1fr auto auto}.stop-row .move-down{grid-column:3}.card{padding:15px}}
+</style>
+</head>
+<body>
+<main>
+<section class="auth card" id="auth-panel">
+<div class="brand">GP48 Live Overlays</div><h1>Route Manager</h1>
+<p class="muted">Sign in with the Firebase account authorized to manage this overlay.</p>
+<div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username"></div>
+<div class="field" style="margin-top:12px"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password"></div>
+<div class="row" style="margin-top:15px"><button class="primary" id="login">Sign in</button></div><div class="status error" id="auth-error"></div>
+</section>
+<section id="manager" class="hidden">
+<header class="top"><div><div class="brand">GP48 Live Overlays</div><h1>Route Manager</h1><div class="muted">Changes sync to the OBS overlay as soon as you save.</div></div><button id="logout">Sign out</button></header>
+<div class="card"><h2>Route details</h2><div class="grid">
+<div class="field"><label for="route-number-input">Route number</label><input id="route-number-input" maxlength="20" placeholder="42"></div>
+<div class="field"><label for="heading-mode">Headline label</label><select id="heading-mode"><option value="nextStop">Next Stop</option><option value="currentlyAt">Currently At</option></select></div>
+<div class="field"><label for="start-location">Starting location</label><input id="start-location" maxlength="80" placeholder="Springfield"></div>
+<div class="field"><label for="finish-location">Finishing location</label><input id="finish-location" maxlength="80" placeholder="Downtown"></div>
+<div class="field full"><label for="current-stop">Currently at stop</label><select id="current-stop"><option value="-1">Before the first stop</option></select><div class="muted">Choose the stop the vehicle is currently at. The headline will show this stop or the next one, depending on the headline label above.</div></div>
+</div></div>
+<div class="card"><h2>Route stops</h2><div id="stops-editor"></div><div class="row" style="margin-top:13px"><button id="add-stop" class="primary">＋ Add stop</button><button id="clear-stops" class="danger">Clear stops</button></div></div>
+<div class="card"><h2>Optional route logo</h2><div class="field"><label for="logo-file">Upload image to Firebase Storage</label><input id="logo-file" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"></div><div class="row" style="margin-top:10px"><button id="upload-logo">Upload logo</button><button id="remove-logo" class="danger">Remove logo</button></div><div class="muted" id="logo-status">No logo uploaded.</div></div>
+<div class="card"><h2>Overlay preview</h2><div class="preview"><div><img id="preview-logo" class="logo-preview hidden" alt=""><small id="preview-heading">NEXT STOP</small><strong id="preview-stop">Add route stops</strong><div class="muted" id="preview-following"></div></div><div class="right"><small>ROUTE</small><strong id="preview-number">—</strong><small>START</small><div id="preview-start">—</div><br><small>FINISH</small><div id="preview-finish">—</div></div></div></div>
+<div class="row"><button class="primary" id="save">Save route changes</button><span class="muted" id="save-status">Not saved yet.</span></div>
+</section>
+</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+import {getDatabase,ref,get,set,onValue} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-database.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+import {getStorage,ref as storageRef,uploadBytes,getDownloadURL,deleteObject} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-storage.js";
+const firebaseConfig={apiKey:"AIzaSyDOB6YG-u-BJ5pfebXlez68sX-fMojDFsA",authDomain:"rps-battle-royale-5cdb9.firebaseapp.com",databaseURL:"https://rps-battle-royale-5cdb9-default-rtdb.firebaseio.com",projectId:"rps-battle-royale-5cdb9",storageBucket:"rps-battle-royale-5cdb9.firebasestorage.app",messagingSenderId:"279338254516",appId:"1:279338254516:web:f737ec74551f4b16ef57e1"};
+const app=initializeApp(firebaseConfig),db=getDatabase(app),auth=getAuth(app),storage=getStorage(app),routeRef=ref(db,"routeOverlay");
+const $=id=>document.getElementById(id);let stops=[],logoUrl="",logoPath="",loaded=false;
+function showError(message){$("auth-error").textContent=message}
+$("login").onclick=async()=>{showError("");try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value)}catch(e){showError(e.message)}};
+$("logout").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,async user=>{ $("auth-panel").classList.toggle("hidden",!!user);$("manager").classList.toggle("hidden",!user);if(user&&!loaded){loaded=true;try{const snap=await get(routeRef);load(snap.val()||{})}catch(e){$("save-status").textContent="Could not load: "+e.message}}});
+function load(data){$("route-number-input").value=data.routeNumber||"";$("heading-mode").value=data.headingMode==="currentlyAt"?"currentlyAt":"nextStop";$("start-location").value=data.startLocation||"";$("finish-location").value=data.finishLocation||"";stops=Array.isArray(data.stops)?data.stops.map(String):[];logoUrl=data.logoUrl||"";logoPath=data.logoPath||"";renderStops();$("logo-status").textContent=logoUrl?"Logo uploaded.":"No logo uploaded.";preview()}
+function renderStops(){const host=$("stops-editor");host.replaceChildren();stops.forEach((name,i)=>{const row=document.createElement("div");row.className="stop-row";const input=document.createElement("input");input.value=name;input.maxLength=100;input.placeholder="Stop "+(i+1);input.setAttribute("aria-label","Stop "+(i+1));input.oninput=()=>{stops[i]=input.value;renderCurrentOptions();preview()};const up=document.createElement("button");up.textContent="↑";up.title="Move stop up";up.disabled=i===0;up.onclick=()=>move(i,-1);const down=document.createElement("button");down.textContent="↓";down.title="Move stop down";down.disabled=i===stops.length-1;down.className="move-down";down.onclick=()=>move(i,1);const del=document.createElement("button");del.textContent="×";del.className="danger";del.title="Remove stop";del.onclick=()=>{stops.splice(i,1);renderStops();preview()};row.append(input,up,down,del);host.append(row)});renderCurrentOptions()}
+function move(i,dir){const j=i+dir;[stops[i],stops[j]]=[stops[j],stops[i]];renderStops();preview()}
+function renderCurrentOptions(){const select=$("current-stop"),old=Number(select.value);select.replaceChildren();const before=document.createElement("option");before.value="-1";before.textContent="Before the first stop";select.append(before);stops.forEach((name,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent=(i+1)+". "+(name.trim()||"Unnamed stop");select.append(o)});select.value=String(Math.max(-1,Math.min(old,stops.length-1)))}
+function collect(){return{routeNumber:$("route-number-input").value.trim(),headingMode:$("heading-mode").value,startLocation:$("start-location").value.trim(),finishLocation:$("finish-location").value.trim(),currentStopIndex:Number($("current-stop").value),stops:stops.map(s=>s.trim()).filter(Boolean),logoUrl,logoPath,updatedAt:new Date().toISOString()}}
+function preview(){const d=collect(),n=d.currentStopIndex,idx=d.headingMode==="currentlyAt"?n:n+1;$("preview-heading").textContent=d.headingMode==="currentlyAt"?"CURRENTLY AT":"NEXT STOP";$("preview-stop").textContent=d.stops[idx]||(d.headingMode==="currentlyAt"?"Not currently at a stop":"Route complete");$("preview-following").textContent=d.stops.slice(Math.max(0,idx+1)).join("  •  ");$("preview-number").textContent=d.routeNumber||"—";$("preview-start").textContent=d.startLocation||"—";$("preview-finish").textContent=d.finishLocation||"—";$("preview-logo").src=logoUrl;$("preview-logo").classList.toggle("hidden",!logoUrl)}
+$("add-stop").onclick=()=>{stops.push("");renderStops();preview();const inputs=$("stops-editor").querySelectorAll("input");inputs[inputs.length-1]?.focus()};
+$("clear-stops").onclick=()=>{if(confirm("Remove every stop from this route?")){stops=[];renderStops();preview()}};
+["route-number-input","heading-mode","start-location","finish-location","current-stop"].forEach(id=>$(id).addEventListener("input",preview));
+$("save").onclick=async()=>{const btn=$("save");btn.disabled=true;$("save-status").textContent="Saving…";try{await set(routeRef,collect());$("save-status").textContent="Saved and synced to the overlay."}catch(e){$("save-status").textContent="Save failed: "+e.message}finally{btn.disabled=false}};
+$("upload-logo").onclick=async()=>{const file=$("logo-file").files[0];if(!file){$("logo-status").textContent="Choose an image first.";return}if(file.size>3*1024*1024){$("logo-status").textContent="Please use an image smaller than 3 MB.";return}if(!/^image\/(png|jpeg|webp|svg\+xml)$/.test(file.type)){ $("logo-status").textContent="Use PNG, JPG, WEBP, or SVG.";return}const btn=$("upload-logo");btn.disabled=true;$("logo-status").textContent="Uploading…";try{const path="route-assets/logo-"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");const target=storageRef(storage,path);await uploadBytes(target,file,{contentType:file.type});logoUrl=await getDownloadURL(target);logoPath=path;preview();$("logo-status").textContent="Uploaded. Save route changes to publish it."}catch(e){$("logo-status").textContent="Upload failed: "+e.message}finally{btn.disabled=false}};
+$("remove-logo").onclick=async()=>{if(logoPath){try{await deleteObject(storageRef(storage,logoPath))}catch(e){console.warn("Could not delete old logo",e)}}logoUrl="";logoPath="";$("logo-file").value="";$("logo-status").textContent="Logo removed. Save route changes to publish.";preview()};
+onValue(routeRef,snapshot=>{if(!auth.currentUser)return;const remote=snapshot.val();if(remote&&$("save-status").textContent!=="Saving…"){const selected=Number($("current-stop").value);const local=collect();if(JSON.stringify({...remote,updatedAt:undefined})!==JSON.stringify({...local,updatedAt:undefined})){load(remote)}}});
+</script>
+</body>
+</html>
