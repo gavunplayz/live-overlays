@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Route Overlay</title>
+<style>
+:root{color-scheme:dark;--red:#e32936;--red2:#a91320;--black:#090909;--panel:#151515;--white:#f7f7f7}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:transparent;overflow:hidden}
+body{font-family:Inter,Arial,sans-serif;color:var(--white);padding:8px}
+.overlay{width:100%;min-height:150px;display:grid;grid-template-columns:3fr 2fr;background:var(--black);border:1px solid #4b171b;border-left:5px solid var(--red);border-radius:9px;overflow:hidden;box-shadow:0 8px 28px #0008}
+.stops{position:relative;min-width:0;padding:15px 19px 0;background:linear-gradient(110deg,#171313,#0b0b0b 78%);overflow:hidden}
+.stops:after{content:"";position:absolute;z-index:2;pointer-events:none;left:0;right:0;bottom:0;height:58%;background:linear-gradient(to bottom,transparent 0%,rgba(15,5,6,.22) 24%,rgba(10,5,6,.72) 68%,#090909 100%)}
+.eyebrow{font-size:clamp(9px,1.1vw,13px);font-weight:900;letter-spacing:.19em;text-transform:uppercase;color:#ff5964}
+.headline{font-size:clamp(20px,3.1vw,42px);font-weight:900;line-height:1.08;letter-spacing:-.035em;margin:7px 0 12px;overflow-wrap:anywhere}
+.rule{height:2px;width:100%;background:linear-gradient(90deg,var(--red),transparent);margin-bottom:9px}
+.following-label{font-size:10px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:#b9a9aa;margin-bottom:5px}
+.stop-list{display:flex;flex-direction:column;gap:5px;padding-bottom:30px}
+.stop{font-size:clamp(12px,1.45vw,17px);font-weight:700;line-height:1.2;padding:3px 0;color:#f0e9e9;overflow-wrap:anywhere}
+.route-side{min-width:0;padding:17px 18px;display:flex;flex-direction:column;justify-content:center;gap:14px;background:linear-gradient(145deg,#260d10,#151010 65%,#0c0c0c);border-left:1px solid #6b2027}
+.route-number{font-size:clamp(32px,5vw,64px);font-weight:950;line-height:.95;letter-spacing:-.06em}
+.route-label{font-size:10px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:#ff5964;margin-bottom:5px}
+.place{font-size:clamp(12px,1.6vw,19px);font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+.place-block{min-width:0}
+.logo{display:none;max-width:100%;max-height:35px;object-fit:contain;object-position:left center;margin-bottom:4px}
+.empty{color:#aaa;font-size:14px}
+@media(max-width:420px){body{padding:3px}.overlay{min-height:115px;border-left-width:3px}.stops{padding:10px 11px 0}.route-side{padding:11px;gap:9px}.headline{margin:5px 0 8px}.stop-list{gap:3px}.route-label{font-size:8px}}
+</style>
+</head>
+<body>
+<main class="overlay" aria-label="Live route information">
+<section class="stops">
+<img class="logo" id="route-logo" alt="">
+<div class="eyebrow" id="stop-heading">NEXT STOP</div>
+<div class="headline" id="headline">Loading route…</div>
+<div class="rule"></div>
+<div class="following-label">Following stops</div>
+<div class="stop-list" id="following-stops"></div>
+</section>
+<aside class="route-side">
+<div class="place-block"><div class="route-label">Route</div><div class="route-number" id="route-number">—</div></div>
+<div class="place-block"><div class="route-label">Start</div><div class="place" id="route-start">—</div></div>
+<div class="place-block"><div class="route-label">Finish</div><div class="place" id="route-finish">—</div></div>
+</aside>
+</main>
+<div class="empty" id="connection" role="status" style="display:none"></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+import {getDatabase,ref,onValue} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-database.js";
+const firebaseConfig={apiKey:"AIzaSyDOB6YG-uB-J5pfebXlez68sX-fMojDFsA",authDomain:"rps-battle-royale-5cdb9.firebaseapp.com",databaseURL:"https://rps-battle-royale-5cdb9-default-rtdb.firebaseio.com",projectId:"rps-battle-royale-5cdb9",storageBucket:"rps-battle-royale-5cdb9.firebasestorage.app",messagingSenderId:"279338254516",appId:"1:279338254516:web:f737ec74551f4b16ef57e1"};
+const app=initializeApp(firebaseConfig),db=getDatabase(app);
+const $=id=>document.getElementById(id);
+function render(data){
+ const stops=Array.isArray(data.stops)?data.stops.map(s=>String(s||"").trim()).filter(Boolean):[];
+ const current=Math.max(-1,Math.min(Number.isInteger(Number(data.currentStopIndex))?Number(data.currentStopIndex):-1,stops.length-1));
+ const mode=data.headingMode==="currentlyAt"?"currentlyAt":"nextStop";
+ const headlineIndex=mode==="currentlyAt"?current:current+1;
+ $("stop-heading").textContent=mode==="currentlyAt"?"CURRENTLY AT":"NEXT STOP";
+ $("headline").textContent=stops[headlineIndex]||(mode==="currentlyAt"?"Not currently at a stop":"Route complete");
+ $("following-stops").replaceChildren();
+ stops.slice(Math.max(0,headlineIndex+1)).forEach(name=>{const el=document.createElement("div");el.className="stop";el.textContent=name;$("following-stops").append(el)});
+ $("route-number").textContent=data.routeNumber||"—";
+ $("route-start").textContent=data.startLocation||"—";
+ $("route-finish").textContent=data.finishLocation||"—";
+ const logo=$("route-logo");if(data.logoUrl){logo.src=data.logoUrl;logo.style.display="block"}else{logo.removeAttribute("src");logo.style.display="none"}
+}
+onValue(ref(db,"routeOverlay"),snapshot=>{const data=snapshot.val();render(data||{stops:[]});$("connection").style.display="none"},error=>{$("headline").textContent="Route unavailable";$("connection").textContent="Could not connect to route data: "+error.message;$("connection").style.display="block";console.error(error)});
+</script>
+</body>
+</html>
