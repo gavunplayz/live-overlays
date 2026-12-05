@@ -65,24 +65,22 @@ The page checks for newly published count data every 30 seconds. The official AP
 
 Two additional GitHub Pages routes are included:
 
-- Display overlay: `https://gavunplayz.github.io/live-overlays/route.html`
-- Manager: `https://gavunplayz.github.io/live-overlays/routemanage.html`
+- Display overlay: `https://gavunplayz.github.io/live-overlays/route`
+- Manager: `https://gavunplayz.github.io/live-overlays/routemanage`
 
-The manager uses Firebase Email/Password Authentication. The route display reads live data from Firebase Realtime Database at `routeOverlay`. Optional route logo images are uploaded to Firebase Storage; their download URL is saved with the route data.
+The manager uses Firebase Email/Password Authentication. The route display reads the active route from Firebase Realtime Database at `routeOverlay`. Saved route templates are stored separately at `savedRoutes`, so you can keep multiple routes and switch the live overlay between them. **Firebase Storage is not used or required**; the route overlay does not use photos or logos.
 
 ### Firebase setup for routes
 
-The supplied Firebase web configuration is included in both route pages. The route pages also use the project's default Realtime Database URL: `https://rps-battle-royale-5cdb9-default-rtdb.firebaseio.com`. If your Realtime Database console shows a different URL, update the `databaseURL` value in both `route.html` and `routemanage.html`.
+The supplied Firebase web configuration is included in both route pages. The route pages also use the project's default Realtime Database URL: `https://rps-battle-royale-5cdb9-default-rtdb.firebaseio.com`. If your Realtime Database console shows a different URL, update the `databaseURL` value in `route.html` and `routemanage.html`.
 
 1. In Firebase Console, create/enable **Realtime Database** for this project.
 2. In **Authentication → Sign-in method**, enable **Email/Password**, then create an account for the route manager under **Authentication → Users**.
-3. In Realtime Database → Rules, publish the contents of `firebase-database.rules.json`. This makes the overlay data publicly readable while requiring a signed-in Firebase user to edit it.
-4. In **Storage**, create/enable the bucket shown in the supplied Firebase config.
-5. In Storage → Rules, publish the contents of `firebase-storage.rules`. This allows public reads for the overlay logo and requires sign-in for uploads/deletes.
-6. Open the manager URL, sign in with the Firebase account, edit the route, and select **Save route changes**. The OBS page updates live.
+3. In Realtime Database → Rules, publish the complete contents of `firebase-database.rules.json`. This makes the active route publicly readable by the OBS overlay and allows signed-in Firebase users to manage the active route and saved route library.
+4. Open the manager URL and sign in. Create a route, add its stops, and use **Save as new route** to store it in your route library. Choose a saved route and select **Switch to selected route** to make it live. **Save route changes** updates the active route and, when applicable, its saved copy.
 
-**Access note:** the current rules allow any account authenticated in this Firebase project to edit the route or upload/delete route assets. Only create accounts for people you trust. For tighter access, replace the broad signed-in rule with an allowlist of your manager's Firebase Auth UID.
+**Access note:** the current rules allow any account authenticated in this Firebase project to manage routes and the saved route library. Only create accounts for people you trust. For tighter access, replace the broad signed-in rule with an allowlist of your manager's Firebase Auth UID.
 
 ### OBS
 
-Add a Browser Source with `https://gavunplayz.github.io/live-overlays/route.html`. The page has a transparent outer background; set the browser source dimensions to fit your stream layout.
+Add a Browser Source with `https://gavunplayz.github.io/live-overlays/route`. The page has a transparent outer background; set the browser source dimensions to fit your stream layout.
