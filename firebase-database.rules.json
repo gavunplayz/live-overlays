@@ -3,6 +3,10 @@
     "routeOverlay": {
       ".read": true,
       ".write": "auth != null"
+    },
+    "savedRoutes": {
+      ".read": "auth != null",
+      ".write": "auth != null"
     }
   }
 }
