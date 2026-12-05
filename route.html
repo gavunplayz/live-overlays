@@ -23,7 +23,7 @@ body{font-family:Inter,Arial,sans-serif;color:var(--white);padding:8px}
 .route-label{font-size:10px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:#ff5964;margin-bottom:5px}
 .place{font-size:clamp(12px,1.6vw,19px);font-weight:800;line-height:1.15;overflow-wrap:anywhere}
 .place-block{min-width:0}
-.logo{display:none;max-width:100%;max-height:35px;object-fit:contain;object-position:left center;margin-bottom:4px}
+
 .empty{color:#aaa;font-size:14px}
 @media(max-width:420px){body{padding:3px}.overlay{min-height:115px;border-left-width:3px}.stops{padding:10px 11px 0}.route-side{padding:11px;gap:9px}.headline{margin:5px 0 8px}.stop-list{gap:3px}.route-label{font-size:8px}}
 </style>
@@ -31,7 +31,7 @@ body{font-family:Inter,Arial,sans-serif;color:var(--white);padding:8px}
 <body>
 <main class="overlay" aria-label="Live route information">
 <section class="stops">
-<img class="logo" id="route-logo" alt="">
+
 <div class="eyebrow" id="stop-heading">NEXT STOP</div>
 <div class="headline" id="headline">Loading route…</div>
 <div class="rule"></div>
@@ -63,7 +63,7 @@ function render(data){
  $("route-number").textContent=data.routeNumber||"—";
  $("route-start").textContent=data.startLocation||"—";
  $("route-finish").textContent=data.finishLocation||"—";
- const logo=$("route-logo");if(data.logoUrl){logo.src=data.logoUrl;logo.style.display="block"}else{logo.removeAttribute("src");logo.style.display="none"}
+
 }
 onValue(ref(db,"routeOverlay"),snapshot=>{const data=snapshot.val();render(data||{stops:[]});$("connection").style.display="none"},error=>{$("headline").textContent="Route unavailable";$("connection").textContent="Could not connect to route data: "+error.message;$("connection").style.display="block";console.error(error)});
 </script>
